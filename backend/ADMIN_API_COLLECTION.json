@@ -1,0 +1,571 @@
+{
+  "info": {
+    "name": "Sri Lanka Travel App - Admin APIs",
+    "description": "Admin API collection for managing accommodations, restaurants, and transportation",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5001/api",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "your_jwt_token_here",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Admin Accommodations",
+      "item": [
+        {
+          "name": "Get All Accommodations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/accommodations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "accommodations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Accommodation by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/accommodations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "accommodations",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Accommodation",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Luxury Hotel Colombo",
+                  "type": "text"
+                },
+                {
+                  "key": "location",
+                  "value": "Colombo, Sri Lanka",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "5-star luxury hotel in the heart of Colombo",
+                  "type": "text"
+                },
+                {
+                  "key": "price_range",
+                  "value": "Luxury",
+                  "type": "text"
+                },
+                {
+                  "key": "rating",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "amenities",
+                  "value": "[\"WiFi\", \"Pool\", \"Gym\", \"Spa\"]",
+                  "type": "text"
+                },
+                {
+                  "key": "contact_info",
+                  "value": "+94 11 2345678",
+                  "type": "text"
+                },
+                {
+                  "key": "website",
+                  "value": "https://luxuryhotelcolombo.com",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "value": "6.9271",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "79.8612",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/accommodations",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "accommodations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Accommodation",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Updated Hotel Name",
+                  "type": "text"
+                },
+                {
+                  "key": "location",
+                  "value": "Updated Location",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Updated description",
+                  "type": "text"
+                },
+                {
+                  "key": "price_range",
+                  "value": "Mid-range",
+                  "type": "text"
+                },
+                {
+                  "key": "rating",
+                  "value": "4",
+                  "type": "text"
+                },
+                {
+                  "key": "amenities",
+                  "value": "[\"WiFi\", \"Pool\"]",
+                  "type": "text"
+                },
+                {
+                  "key": "contact_info",
+                  "value": "+94 11 8765432",
+                  "type": "text"
+                },
+                {
+                  "key": "website",
+                  "value": "https://updatedhotel.com",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "value": "6.9271",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "79.8612",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/accommodations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "accommodations",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Accommodation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/accommodations/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "accommodations",
+                "1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Restaurants",
+      "item": [
+        {
+          "name": "Get All Restaurants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/restaurants",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "restaurants"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Restaurant by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/restaurants/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "restaurants",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Restaurant",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Spice Garden Restaurant",
+                  "type": "text"
+                },
+                {
+                  "key": "cuisine_type",
+                  "value": "Sri Lankan",
+                  "type": "text"
+                },
+                {
+                  "key": "location",
+                  "value": "Kandy, Sri Lanka",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Authentic Sri Lankan cuisine with traditional flavors",
+                  "type": "text"
+                },
+                {
+                  "key": "price_range",
+                  "value": "Mid-range",
+                  "type": "text"
+                },
+                {
+                  "key": "rating",
+                  "value": "4",
+                  "type": "text"
+                },
+                {
+                  "key": "contact_info",
+                  "value": "+94 81 2345678",
+                  "type": "text"
+                },
+                {
+                  "key": "website",
+                  "value": "https://spicegardenkandy.com",
+                  "type": "text"
+                },
+                {
+                  "key": "opening_hours",
+                  "value": "11:00 AM - 10:00 PM",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "value": "7.2906",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "80.6337",
+                  "type": "text"
+                },
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/restaurants",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "restaurants"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Restaurant",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "name",
+                  "value": "Updated Restaurant Name",
+                  "type": "text"
+                },
+                {
+                  "key": "cuisine_type",
+                  "value": "Indian",
+                  "type": "text"
+                },
+                {
+                  "key": "location",
+                  "value": "Updated Location",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Updated description",
+                  "type": "text"
+                },
+                {
+                  "key": "price_range",
+                  "value": "Luxury",
+                  "type": "text"
+                },
+                {
+                  "key": "rating",
+                  "value": "5",
+                  "type": "text"
+                },
+                {
+                  "key": "contact_info",
+                  "value": "+94 81 8765432",
+                  "type": "text"
+                },
+                {
+                  "key": "website",
+                  "value": "https://updatedrestaurant.com",
+                  "type": "text"
+                },
+                {
+                  "key": "opening_hours",
+                  "value": "10:00 AM - 11:00 PM",
+                  "type": "text"
+                },
+                {
+                  "key": "latitude",
+                  "value": "7.2906",
+                  "type": "text"
+                },
+                {
+                  "key": "longitude",
+                  "value": "80.6337",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/restaurants/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "restaurants",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Restaurant",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/restaurants/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "restaurants",
+                "1"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Transportation",
+      "item": [
+        {
+          "name": "Get All Transportation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/transportation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "transportation"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Transportation by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/transportation/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "transportation",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Transportation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Private Car\",\n  \"provider\": \"Luxury Travel Services\",\n  \"description\": \"Comfortable private car with professional driver\",\n  \"price\": 5000,\n  \"duration\": \"2 hours\",\n  \"departure_time\": \"09:00\",\n  \"arrival_time\": \"11:00\",\n  \"pickup_location\": \"Colombo Airport\",\n  \"drop_location\": \"Colombo City Center\",\n  \"capacity\": 4,\n  \"amenities\": \"AC, WiFi, Water\",\n  \"contact_info\": \"+94 11 2345678\",\n  \"website\": \"https://luxurytravelsl.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/transportation",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "transportation"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Transportation",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"Updated Type\",\n  \"provider\": \"Updated Provider\",\n  \"description\": \"Updated description\",\n  \"price\": 6000,\n  \"duration\": \"3 hours\",\n  \"departure_time\": \"10:00\",\n  \"arrival_time\": \"13:00\",\n  \"pickup_location\": \"Updated Pickup\",\n  \"drop_location\": \"Updated Drop\",\n  \"capacity\": 6,\n  \"amenities\": \"Updated amenities\",\n  \"contact_info\": \"+94 11 8765432\",\n  \"website\": \"https://updatedtransport.com\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/admin/transportation/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "transportation",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Transportation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/admin/transportation/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "admin",
+                "transportation",
+                "1"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+
+
+

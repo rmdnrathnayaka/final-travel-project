@@ -1,0 +1,208 @@
+import axios from "axios";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import BASE_URL from "../constants/config";
+
+type Listener = (busy: boolean, count: number) => void;
+const listeners = new Set<Listener>();
+let inflight = 0;
+
+export const onNetworkActivity = (fn: Listener) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+const emit = () => listeners.forEach((fn) => fn(inflight > 0, inflight));
+
+const api = axios.create({ baseURL: BASE_URL, timeout: 15000 });
+
+api.interceptors.request.use(async (config) => {
+  const token = await AsyncStorage.getItem("token");
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  inflight += 1;
+  emit();
+  return config;
+});
+
+// Response interceptor for error handling
+api.interceptors.response.use(
+  (res) => {
+    inflight = Math.max(0, inflight - 1);
+    emit();
+    return res;
+  },
+  async (error) => {
+    inflight = Math.max(0, inflight - 1);
+    emit();
+    const status = error?.response?.status;
+    if (status === 401) {
+      await AsyncStorage.multiRemove(["token", "user"]);
+    }
+    return Promise.reject(error);
+  }
+);
+
+
+
+// Auth
+export const AuthAPI = {
+  register: (payload: any) => api.post("/auth/register", payload),
+  login: (payload: any) => api.post("/auth/login", payload),
+  verify: () => api.get("/auth/verify"),
+  profile: () => api.get("/auth/profile"),
+  updateProfile: (payload: any) => api.put("/auth/profile", payload),
+  changePassword: (payload: any) => api.put("/auth/change-password", payload),
+};
+
+// Tourism API
+export const TourismAPI = {
+  getAllPlaces: (params?: any) => api.get('/tourism/tourism-places', { params }),
+  getPlaceById: (id: number) => api.get(`/tourism/tourism-places/${id}`),
+  createPlace: (data: any) => api.post('/tourism/tourism-places', data),
+  updatePlace: (id: number, data: any) => api.put(`/tourism/tourism-places/${id}`, data),
+  deletePlace: (id: number) => api.delete(`/tourism/tourism-places/${id}`),
+  getPlacesByCategory: (category: string, params?: any) => 
+    api.get(`/tourism/tourism-places/category/${category}`, { params }),
+  recommended: (limit?: number) => api.get('/tourism/recommended-places', { 
+    params: { limit: limit || 5 } 
+  }),
+  createBooking: (data: any) => api.post('/tourism/bookings', data),
+  getUserBookings: (userId: number, params?: any) => 
+    api.get(`/tourism/bookings/user/${userId}`, { params }),
+  updateBookingStatus: (bookingId: number, data: any) => 
+    api.put(`/tourism/bookings/${bookingId}`, data),
+};
+
+// Events API
+export const EventsAPI = {
+  upcoming: (limit = 10) => api.get("/events/events", { params: { limit } }),
+  featured: () => api.get("/events/featured"),
+};
+
+// Bookings API
+export const BookingsAPI = {
+  createTourPackage: (data: any) => api.post('/bookings/tour-packages', data),
+  getUserTourPackages: (userId: number, params?: any) => 
+    api.get(`/bookings/tour-packages/${userId}`, { params }),
+  updateTourPackage: (packageId: number, data: any) => 
+    api.put(`/bookings/tour-packages/${packageId}`, data),
+  confirmPayment: (packageId: number, data: any) => 
+    api.post(`/bookings/tour-packages/${packageId}/confirm-payment`, data),
+  getAccommodations: (params?: any) => api.get('/bookings/accommodations', { params }),
+  getRestaurants: (params?: any) => api.get('/bookings/restaurants', { params }),
+  getTransportation: (params?: any) => api.get('/bookings/transportation', { params }),
+};
+
+// Reviews API
+export const ReviewsAPI = {
+  getPlaceReviews: (placeId: number, params?: any) => 
+    api.get(`/reviews/places/${placeId}/reviews`, { params }),
+  addReview: (placeId: number, data: any) => 
+    api.post(`/reviews/places/${placeId}/reviews`, data),
+  updateReview: (reviewId: number, data: any) => 
+    api.put(`/reviews/reviews/${reviewId}`, data),
+  deleteReview: (reviewId: number, data: any) => 
+    api.delete(`/reviews/reviews/${reviewId}`, { data }),
+  markHelpful: (reviewId: number) => 
+    api.post(`/reviews/reviews/${reviewId}/helpful`),
+};
+
+// Itineraries API
+export const ItinerariesAPI = {
+  getUserItineraries: (params: any) => api.get('/itineraries/itineraries', { params }),
+  getItineraryById: (itineraryId: number, params: any) => 
+    api.get(`/itineraries/itineraries/${itineraryId}`, { params }),
+  createItinerary: (data: any) => api.post('/itineraries/itineraries', data),
+  updateItinerary: (itineraryId: number, data: any) => 
+    api.put(`/itineraries/itineraries/${itineraryId}`, data),
+  deleteItinerary: (itineraryId: number, data: any) => 
+    api.delete(`/itineraries/itineraries/${itineraryId}`, { data }),
+  addItemToItinerary: (itineraryId: number, data: any) => 
+    api.post(`/itineraries/itineraries/${itineraryId}/items`, data),
+  updateItineraryItem: (itineraryId: number, itemId: number, data: any) => 
+    api.put(`/itineraries/itineraries/${itineraryId}/items/${itemId}`, data),
+  removeItemFromItinerary: (itineraryId: number, itemId: number, data: any) => 
+    api.delete(`/itineraries/itineraries/${itineraryId}/items/${itemId}`, { data }),
+  getSuggestedItineraries: (params: any) => 
+    api.get('/itineraries/itineraries/suggestions', { params }),
+};
+
+// Notifications API
+export const NotificationsAPI = {
+  getUserNotifications: () => api.get('/notifications'),
+  markAsRead: (id: number) => api.put(`/notifications/${id}/read`),
+  createNotification: (data: any) => api.post('/notifications', data),
+};
+
+// Admin APIs
+export const AdminAPI = {
+  // Tourism places management
+  createTourismPlace: (data: any) => api.post('/tourism/tourism-places', data),
+  updateTourismPlace: (id: number, data: any) => api.put(`/tourism/tourism-places/${id}`, data),
+  deleteTourismPlace: (id: number) => api.delete(`/tourism/tourism-places/${id}`),
+  
+  // Events management
+  createEvent: (data: any) => api.post('/events/events', data),
+  updateEvent: (id: number, data: any) => api.put(`/events/events/${id}`, data),
+  deleteEvent: (id: number) => api.delete(`/events/events/${id}`),
+  
+  // User management
+  getUsers: (params?: any) => api.get('/auth/users', { params }),
+  updateUserRole: (userId: number, data: any) => api.put(`/auth/users/${userId}/role`, data),
+  updateUserStatus: (userId: number, data: any) => api.put(`/auth/users/${userId}/status`, data),
+  
+  // Notifications
+  createNotification: (data: any) => api.post('/notifications', data),
+};
+
+// Utility functions
+export const apiUtils = {
+  // Upload image
+  uploadImage: async (imageUri: string, type: 'place' | 'event' | 'review' = 'place') => {
+    const formData = new FormData();
+    formData.append('image', {
+      uri: imageUri,
+      type: 'image/jpeg',
+      name: 'image.jpg',
+    } as any);
+    
+    return api.post(`/upload/${type}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+
+  // Get image URL
+  getImageUrl: (path: string) => {
+    if (!path) return null;
+    if (path.startsWith('http')) return path;
+    return `${BASE_URL}/${path}`;
+  },
+
+  // Handle API errors
+  handleError: (error: any) => {
+    if (error.response) {
+      // Server responded with error status
+      return {
+        message: error.response.data?.message || 'An error occurred',
+        status: error.response.status,
+        data: error.response.data,
+      };
+    } else if (error.request) {
+      // Request made but no response
+      return {
+        message: 'No response from server. Please check your connection.',
+        status: 0,
+        data: null,
+      };
+    } else {
+      // Something else happened
+      return {
+        message: error.message || 'An unexpected error occurred',
+        status: 0,
+        data: null,
+      };
+    }
+  },
+};
+
+export default api;

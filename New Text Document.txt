@@ -1,0 +1,532 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Image, Alert } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AuthAPI } from '../../../lib/api';
+import Loader from '../../../components/Loader';
+
+interface User {
+  id: number;
+  username: string;
+  email: string;
+  full_name: string;
+  phone_number: string;
+  profile_image: string;
+  role: string;
+  created_at: string;
+}
+
+export default function ProfileScreen() {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+
+  useEffect(() => {
+    fetchUserProfile();
+  }, []);
+
+  const fetchUserProfile = async () => {
+    try {
+      setLoading(true);
+      const response = await AuthAPI.profile();
+      setUser(response.data?.user || null);
+    } catch (error: any) {
+      console.error('Error fetching user profile:', error);
+      // Show user-friendly error message
+      if (error?.response?.status === 500) {
+        Alert.alert(
+          'Connection Error',
+          'Unable to connect to the server. Please check if the backend is running and try again.',
+          [{ text: 'OK' }]
+        );
+      } else if (error?.response?.status === 401) {
+        Alert.alert(
+          'Authentication Error',
+          'Please login again to access your profile.',
+          [{ text: 'OK' }]
+        );
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    Alert.alert(
+      'Logout',
+      'Are you sure you want to logout?',
+      [
+        {
+          text: 'Cancel',
+          style: 'cancel',
+        },
+        {
+          text: 'Logout',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              // Clear local storage
+              await AsyncStorage.multiRemove(['token', 'user']);
+              // Redirect to login
+              router.replace('/(auth)/login');
+            } catch (error) {
+              console.error('Error logging out:', error);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const getProfileImage = () => {
+    if (user?.profile_image) {
+      return { uri: user.profile_image };
+    }
+    return require('../../../assets/user3.png');
+  };
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
+  };
+
+  const renderMenuItem = (icon: string, title: string, subtitle?: string, onPress?: () => void) => (
+    <TouchableOpacity
+      style={styles.menuItem}
+      onPress={onPress}
+      activeOpacity={0.7}
+    >
+      <View style={styles.menuItemLeft}>
+        <View style={styles.menuIcon}>
+          <Ionicons name={icon as any} size={24} color="#4A90E2" />
+        </View>
+        <View style={styles.menuText}>
+          <Text style={styles.menuTitle}>{title}</Text>
+          {subtitle && <Text style={styles.menuSubtitle}>{subtitle}</Text>}
+        </View>
+      </View>
+      <Ionicons name="chevron-forward" size={20} color="#BDC3C7" />
+    </TouchableOpacity>
+  );
+
+  if (loading) {
+    return <Loader visible={true} text="Loading profile..." />;
+  }
+
+  if (!user) {
+    return (
+      <View style={styles.errorContainer}>
+        <Ionicons name="person-circle" size={64} color="#BDC3C7" />
+        <Text style={styles.errorTitle}>Profile not found</Text>
+        <Text style={styles.errorSubtitle}>Unable to load your profile</Text>
+        <TouchableOpacity style={styles.retryButton} onPress={fetchUserProfile}>
+          <Ionicons name="refresh" size={20} color="#4A90E2" />
+          <Text style={styles.retryButtonText}>Retry</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      {/* Header */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Profile</Text>
+        <TouchableOpacity style={styles.settingsButton}>
+          <Ionicons name="settings" size={24} color="#4A90E2" />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Profile Card */}
+        <View style={styles.profileCard}>
+          <View style={styles.profileImageContainer}>
+            <Image source={getProfileImage()} style={styles.profileImage} />
+            <TouchableOpacity style={styles.editImageButton}>
+              <Ionicons name="camera" size={16} color="white" />
+            </TouchableOpacity>
+          </View>
+          
+          <View style={styles.profileInfo}>
+            <Text style={styles.userName}>{user.full_name || user.username}</Text>
+            <Text style={styles.userEmail}>{user.email}</Text>
+            <Text style={styles.userRole}>{user.role === 'admin' ? 'Administrator' : 'Traveler'}</Text>
+          </View>
+          
+          <TouchableOpacity style={styles.editProfileButton}>
+            <Ionicons name="create" size={16} color="#4A90E2" />
+            <Text style={styles.editProfileText}>Edit Profile</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Quick Stats */}
+        <View style={styles.statsContainer}>
+          <View style={styles.statItem}>
+            <Text style={styles.statNumber}>12</Text>
+            <Text style={styles.statLabel}>Places Visited</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Text style={styles.statNumber}>5</Text>
+            <Text style={styles.statLabel}>Tour Packages</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Text style={styles.statNumber}>8</Text>
+            <Text style={styles.statLabel}>Reviews</Text>
+          </View>
+        </View>
+
+        {/* Menu Items */}
+        <View style={styles.menuSection}>
+          <Text style={styles.sectionTitle}>Account</Text>
+          
+          {renderMenuItem('person', 'Personal Information', 'Update your profile details')}
+          {renderMenuItem('lock-closed', 'Change Password', 'Secure your account')}
+          {renderMenuItem('notifications', 'Notifications', 'Manage notification preferences')}
+          {renderMenuItem('shield-checkmark', 'Privacy & Security', 'Control your data')}
+        </View>
+
+        <View style={styles.menuSection}>
+          <Text style={styles.sectionTitle}>Travel</Text>
+          
+          {renderMenuItem('location', 'My Places', 'Places you\'ve visited', () => 
+            router.push('/(user)/places')
+          )}
+                  {renderMenuItem('airplane', 'My Bookings', 'Tour packages and reservations', () =>
+          router.push('/(user)/bookings-list')
+          )}
+          {renderMenuItem('calendar', 'My Itineraries', 'Your travel plans', () => 
+            router.push('/(user)/itineraries')
+          )}
+          {renderMenuItem('star', 'My Reviews', 'Places you\'ve reviewed')}
+        </View>
+
+        <View style={styles.menuSection}>
+          <Text style={styles.sectionTitle}>Support</Text>
+          
+          {renderMenuItem('help-circle', 'Help Center', 'Get help and support')}
+          {renderMenuItem('chatbubble', 'Contact Us', 'Reach out to our team')}
+          {renderMenuItem('document-text', 'Terms & Conditions', 'Read our terms')}
+          {renderMenuItem('information-circle', 'About App', 'Version 1.0.0')}
+        </View>
+
+        {/* Account Info */}
+        <View style={styles.accountInfoSection}>
+          <Text style={styles.sectionTitle}>Account Information</Text>
+          
+          <View style={styles.infoItem}>
+            <Text style={styles.infoLabel}>Username</Text>
+            <Text style={styles.infoValue}>{user.username}</Text>
+          </View>
+          
+          <View style={styles.infoItem}>
+            <Text style={styles.infoLabel}>Phone Number</Text>
+            <Text style={styles.infoValue}>{user.phone_number || 'Not provided'}</Text>
+          </View>
+          
+          <View style={styles.infoItem}>
+            <Text style={styles.infoLabel}>Member Since</Text>
+            <Text style={styles.infoValue}>{formatDate(user.created_at)}</Text>
+          </View>
+        </View>
+
+        {/* Logout Button */}
+        <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+          <Ionicons name="log-out" size={20} color="#E74C3C" />
+          <Text style={styles.logoutText}>Logout</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F8F9FA',
+  },
+  header: {
+    backgroundColor: 'white',
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 16,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#2C3E50',
+  },
+  settingsButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#F8F9FA',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#E9ECEF',
+  },
+  content: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 20,
+  },
+  profileCard: {
+    backgroundColor: 'white',
+    borderRadius: 20,
+    padding: 24,
+    marginBottom: 20,
+    alignItems: 'center',
+    elevation: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+  },
+  profileImageContainer: {
+    position: 'relative',
+    marginBottom: 16,
+  },
+  profileImage: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#F8F9FA',
+  },
+  editImageButton: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: '#4A90E2',
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 3,
+    borderColor: 'white',
+  },
+  profileInfo: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  userName: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#2C3E50',
+    marginBottom: 4,
+  },
+  userEmail: {
+    fontSize: 16,
+    color: '#7F8C8D',
+    marginBottom: 8,
+  },
+  userRole: {
+    fontSize: 14,
+    color: '#4A90E2',
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  editProfileButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F8F9FA',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#E9ECEF',
+    gap: 8,
+  },
+  editProfileText: {
+    fontSize: 14,
+    color: '#4A90E2',
+    fontWeight: '600',
+  },
+  statsContainer: {
+    backgroundColor: 'white',
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  statItem: {
+    alignItems: 'center',
+  },
+  statNumber: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: '#4A90E2',
+    marginBottom: 4,
+  },
+  statLabel: {
+    fontSize: 12,
+    color: '#7F8C8D',
+    textAlign: 'center',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  statDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: '#E9ECEF',
+  },
+  menuSection: {
+    backgroundColor: 'white',
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 20,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#2C3E50',
+    marginBottom: 16,
+  },
+  menuItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F8F9FA',
+  },
+  menuItemLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
+  menuIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#F8F9FA',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 16,
+  },
+  menuText: {
+    flex: 1,
+  },
+  menuTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#2C3E50',
+    marginBottom: 2,
+  },
+  menuSubtitle: {
+    fontSize: 14,
+    color: '#7F8C8D',
+  },
+  accountInfoSection: {
+    backgroundColor: 'white',
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 20,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  infoItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F8F9FA',
+  },
+  infoLabel: {
+    fontSize: 14,
+    color: '#7F8C8D',
+  },
+  infoValue: {
+    fontSize: 14,
+    color: '#2C3E50',
+    fontWeight: '500',
+  },
+  logoutButton: {
+    backgroundColor: 'white',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 16,
+    borderRadius: 20,
+    marginBottom: 40,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    gap: 8,
+  },
+  logoutText: {
+    fontSize: 16,
+    color: '#E74C3C',
+    fontWeight: '600',
+  },
+  errorContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 40,
+  },
+  errorTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#7F8C8D',
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  errorSubtitle: {
+    fontSize: 16,
+    color: '#BDC3C7',
+    textAlign: 'center',
+  },
+  retryButton: {
+    backgroundColor: '#4A90E2',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 20,
+    marginTop: 20,
+    gap: 8,
+  },
+  retryButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+});
